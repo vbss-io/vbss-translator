@@ -1,8 +1,1 @@
-[
-  {
-    "ghsa": "GHSA-gcqx-w48m-w2h4",
-    "module": "deepmerge",
-    "reason": "low severity, dev only (jest-config); no fixed version is published; review on the date below",
-    "until": "2026-11-30"
-  }
-]
+[]
