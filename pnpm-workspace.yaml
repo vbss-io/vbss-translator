@@ -1,0 +1,14 @@
+minimumReleaseAge: 20160
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  - undici-types@6.20.0
+blockExoticSubdeps: true
+allowBuilds: {}
+overrides:
+  '@eslint/plugin-kit': 0.3.5
+  ajv@^8: 8.20.0
+  glob@^10.3.10: 14.0.6
+  js-yaml: 4.3.2
+  lodash: 4.18.1
+  minimatch@^3: 3.1.5
+  minimatch@^9: 11.0.9

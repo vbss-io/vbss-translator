@@ -11,7 +11,7 @@ const args = process.argv.slice(2)
 const bump = args.find((arg) => BUMPS.includes(arg))
 const dryRun = args.includes('--dry-run') || process.env.npm_config_dry_run === 'true'
 const confirmedPublish = args.includes('--yes-publish')
-const VERSION_FILES = new Set(['package.json', 'package-lock.json'])
+const VERSION_FILES = new Set(['package.json'])
 
 const unknownArgs = args.filter((arg) => !FLAGS.includes(arg) && !BUMPS.includes(arg))
 if (!bump || args.filter((arg) => BUMPS.includes(arg)).length !== 1 || unknownArgs.length > 0) {
@@ -20,7 +20,7 @@ if (!bump || args.filter((arg) => BUMPS.includes(arg)).length !== 1 || unknownAr
 }
 if (!dryRun && !confirmedPublish) {
   console.error(
-    'release not started: a real release needs the explicit --yes-publish argument (npm run release -- <patch|minor|major> --yes-publish); to rehearse use npm run release:dry -- <patch|minor|major>'
+    'release not started: a real release needs the explicit --yes-publish argument (pnpm run release <patch|minor|major> --yes-publish); to rehearse use pnpm run release:dry <patch|minor|major>'
   )
   process.exit(2)
 }
@@ -88,6 +88,16 @@ const npm = (npmArgs) => {
   if (result.status !== 0) refuse(`"npm ${npmArgs.join(' ')}" failed with exit ${result.status ?? 'null'}`)
 }
 
+const pnpm = (pnpmArgs) => {
+  const result = spawnSync(`pnpm ${pnpmArgs.join(' ')}`, {
+    cwd: repoRoot,
+    stdio: 'inherit',
+    shell: true,
+    env: childEnv,
+  })
+  if (result.status !== 0) refuse(`"pnpm ${pnpmArgs.join(' ')}" failed with exit ${result.status ?? 'null'}`)
+}
+
 const listFiles = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name)
@@ -120,7 +130,7 @@ requireCleanTree('before verify')
 startHead = git('rev-parse', 'HEAD')
 console.log(`release plan: ${bump} bump from ${manifestLabel()}`)
 
-npm(['run', 'verify'])
+pnpm(['run', 'verify'])
 
 requireCleanTree('after verify')
 if (git('rev-parse', 'HEAD') !== startHead) refuse('HEAD moved during verify')
