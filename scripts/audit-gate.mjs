@@ -33,7 +33,7 @@ const readAllowlist = (today) => {
 }
 
 const readAdvisories = () => {
-  const audit = spawnSync('npm audit --json', {
+  const audit = spawnSync('pnpm audit --prod --json', {
     cwd: repoRoot,
     encoding: 'utf8',
     shell: true,
@@ -44,25 +44,24 @@ const readAdvisories = () => {
   try {
     report = JSON.parse(audit.stdout)
   } catch {
-    throw new Error(`npm audit produced no JSON (exit ${audit.status}): ${audit.stderr}`)
+    throw new Error(`pnpm audit produced no JSON (exit ${audit.status}): ${audit.stderr}`)
   }
-  if (report.error) throw new Error(`npm audit failed: ${JSON.stringify(report.error)}`)
-  if (!(report.metadata?.dependencies?.total > 0)) throw new Error('npm audit inspected no dependencies')
+  if (report.error) throw new Error(`pnpm audit failed: ${JSON.stringify(report.error)}`)
+  if (!(report.metadata?.totalDependencies > 0)) throw new Error('pnpm audit inspected no dependencies')
   const advisories = new Map()
-  for (const [name, vulnerability] of Object.entries(report.vulnerabilities ?? {})) {
-    for (const via of vulnerability.via) {
-      if (typeof via !== 'object') continue
-      const key = via.url.split('/').pop()
-      const current = advisories.get(key) ?? {
-        ghsa: key,
-        module: via.name,
-        severity: via.severity,
-        title: via.title,
-        paths: new Set()
-      }
-      for (const node of vulnerability.nodes ?? [name]) current.paths.add(node)
-      advisories.set(key, current)
+  for (const advisory of Object.values(report.advisories ?? {})) {
+    const key = advisory.github_advisory_id ?? advisory.url?.split('/').pop()
+    const current = advisories.get(key) ?? {
+      ghsa: key,
+      module: advisory.module_name,
+      severity: advisory.severity,
+      title: advisory.title,
+      paths: new Set()
     }
+    for (const finding of advisory.findings ?? []) {
+      for (const path of finding.paths ?? []) current.paths.add(path)
+    }
+    advisories.set(key, current)
   }
   return [...advisories.values()]
 }
