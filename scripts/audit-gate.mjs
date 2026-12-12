@@ -33,7 +33,7 @@ const readAllowlist = (today) => {
 }
 
 const readAdvisories = () => {
-  const audit = spawnSync('pnpm audit --prod --json', {
+  const audit = spawnSync('pnpm audit --json', {
     cwd: repoRoot,
     encoding: 'utf8',
     shell: true,
